@@ -1,6 +1,14 @@
+
 import { GoogleGenAI } from "@google/genai";
 
-const API_KEY = process.env.API_KEY || '';
+// The API key must be obtained exclusively from the environment variable process.env.API_KEY.
+const getApiKey = () => {
+  const key = process.env.API_KEY;
+  if (!key) {
+    console.error("CRITICAL: API_KEY is not defined in the environment.");
+  }
+  return key || '';
+};
 
 // Helper to convert File to Base64
 const fileToGenerativePart = async (file: File): Promise<string> => {
@@ -16,11 +24,12 @@ const fileToGenerativePart = async (file: File): Promise<string> => {
 };
 
 export const transformImage = async (imageFile: File, prompt: string): Promise<string> => {
-  if (!API_KEY) {
-    throw new Error("API Key is missing. Please check your environment variables.");
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    throw new Error("API configuration error. Please ensure the project environment variables are set correctly.");
   }
 
-  const ai = new GoogleGenAI({ apiKey: API_KEY });
+  const ai = new GoogleGenAI({ apiKey: apiKey });
   const base64Data = await fileToGenerativePart(imageFile);
 
   // Using gemini-2.5-flash-image for transformation/editing tasks
